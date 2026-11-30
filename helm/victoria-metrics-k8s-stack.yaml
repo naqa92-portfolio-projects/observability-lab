@@ -1,0 +1,116 @@
+# Métriques (VMSingle, vmagent, vmalert, Alertmanager), logs (VLSingle, VLAgent) et traces
+# (VTSingle) dans une seule release, plus Grafana et ses datasources reliées entre elles.
+fullnameOverride: vmks
+
+vmsingle:
+  spec:
+    retentionPeriod: "7d"
+    extraArgs:
+      # Les métriques OTLP arrivent sous leurs noms Prometheus (http_server_request_duration_seconds).
+      opentelemetry.usePrometheusNaming: "true"
+    storage:
+      resources:
+        requests:
+          storage: 2Gi
+
+vlsingle:
+  enabled: true
+  spec:
+    retentionPeriod: "7d"
+    storage:
+      resources:
+        requests:
+          storage: 2Gi
+
+vlagent:
+  enabled: true
+
+vtsingle:
+  enabled: true
+  spec:
+    retentionPeriod: "7d"
+    storage:
+      resources:
+        requests:
+          storage: 2Gi
+
+alertmanager:
+  config:
+    route:
+      receiver: team
+      group_by: ["alertname", "namespace"]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+      routes:
+        - matchers: ['severity="critical"']
+          receiver: oncall
+        # Watchdog est l'alerte « tout va bien » toujours active : elle prouve que la chaîne
+        # d'alerte fonctionne, on ne la notifie pas.
+        - matchers: ['alertname=~"Watchdog|InfoInhibitor"']
+          receiver: blackhole
+    receivers:
+      - name: blackhole
+      - name: team
+        webhook_configs:
+          - url: http://alert-sink.demo.svc/team
+            send_resolved: true
+      - name: oncall
+        webhook_configs:
+          - url: http://alert-sink.demo.svc/oncall
+            send_resolved: true
+
+# Dans kind, etcd, le scheduler et le controller-manager n'écoutent que sur 127.0.0.1 :
+# leurs cibles resteraient en erreur et déclencheraient des alertes sans objet.
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+
+grafana:
+  adminPassword: admin
+  grafana.ini:
+    date_formats:
+      default_timezone: Europe/Paris
+  sidecar:
+    dashboards:
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+  # Les datasources VictoriaLogs et MetricsQL sont des plugins : sans eux, Grafana ignore leur déclaration.
+  plugins:
+    - victoriametrics-logs-datasource@0.34.0
+    - victoriametrics-metrics-datasource@1.0.1
+
+# Corrélations : un trace_id dans un log ouvre la trace, une trace ouvre ses logs.
+defaultDatasources:
+  victorialogs:
+    datasources:
+      - name: VictoriaLogs
+        access: proxy
+        uid: VictoriaLogs
+        type: victoriametrics-logs-datasource
+        plugin: true
+        jsonData:
+          derivedFields:
+            - name: Trace
+              matcherType: label
+              matcherRegex: trace_id
+              url: "$${__value.raw}"
+              datasourceUid: VictoriaTraces
+              urlDisplayLabel: Ouvrir la trace
+  victoriatraces:
+    datasources:
+      - name: VictoriaTraces
+        access: proxy
+        uid: VictoriaTraces
+        type: jaeger
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: VictoriaLogs
+            spanStartTimeShift: -5m
+            spanEndTimeShift: 5m
+            customQuery: true
+            query: 'trace_id:="$${__trace.traceId}"'

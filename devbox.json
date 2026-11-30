@@ -1,0 +1,12 @@
+{
+  "packages": [
+    "kind@0.32.0",
+    "kubectl@latest",
+    "kubernetes-helm@latest",
+    "go-task@latest",
+    "jq@latest"
+  ],
+  "shell": {
+    "init_hook": []
+  }
+}

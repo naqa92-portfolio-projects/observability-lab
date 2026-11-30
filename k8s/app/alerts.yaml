@@ -1,0 +1,44 @@
+# Règles au format Prometheus Operator : l'opérateur VictoriaMetrics les convertit en VMRule,
+# évaluées par vmalert, notifiées par Alertmanager.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: demo-api
+  namespace: demo
+spec:
+  groups:
+    - name: demo-api.recording
+      interval: 30s
+      rules:
+        - record: job:http_requests:rate1m
+          expr: sum by (job) (rate(http_requests_total[1m]))
+        - record: job:http_requests_errors:ratio1m
+          # Le « or … * 0 » rend 0 quand aucune 5xx n'existe encore, au lieu d'une série absente.
+          expr: |
+            (sum by (job) (rate(http_requests_total{status=~"5.."}[1m])) or sum by (job) (rate(http_requests_total[1m])) * 0)
+            / sum by (job) (rate(http_requests_total[1m]))
+        - record: job:http_request_duration_seconds:p95_1m
+          expr: histogram_quantile(0.95, sum by (job, le) (rate(http_request_duration_seconds_bucket[1m])))
+    - name: demo-api.alerts
+      rules:
+        - alert: DemoApiDown
+          expr: sum(up{job="demo-api"}) == 0 or absent(up{job="demo-api"})
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "demo-api ne répond plus au scrape"
+            runbook_url: "https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/#demoapidown"
+        - alert: DemoApiHighErrorRate
+          expr: job:http_requests_errors:ratio1m{job="demo-api"} > 0.05
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "{{ $value | humanizePercentage }} des requêtes de demo-api en erreur 5xx"
+            runbook_url: "https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/#demoapihigherrorrate"
+        - alert: DemoApiHighLatency
+          expr: job:http_request_duration_seconds:p95_1m{job="demo-api"} > 0.5
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "p95 de demo-api à {{ $value | humanizeDuration }}"
+            runbook_url: "https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/#demoapihighlatency"

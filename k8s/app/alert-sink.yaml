@@ -1,0 +1,48 @@
+# Reçoit les webhooks d'Alertmanager et les écrit en JSON sur stdout : chaque notification
+# se retrouve dans VictoriaLogs, avec le récepteur (team ou oncall) qui l'a reçue.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-sink
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: alert-sink}
+  template:
+    metadata:
+      labels: {app: alert-sink}
+    spec:
+      containers:
+        - name: alert-sink
+          image: python:3.15-slim
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import json
+              from http.server import BaseHTTPRequestHandler, HTTPServer
+              class H(BaseHTTPRequestHandler):
+                  def log_message(self, *a): pass
+                  def do_POST(self):
+                      payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                      for alert in payload["alerts"]:
+                          print(json.dumps({"msg": "alert received", "receiver": self.path.strip("/"), "status": alert["status"],
+                                            "alertname": alert["labels"].get("alertname"), "severity": alert["labels"].get("severity"),
+                                            "summary": alert["annotations"].get("summary")}, ensure_ascii=False))
+                      self.send_response(200); self.end_headers()
+              HTTPServer(("0.0.0.0", 8080), H).serve_forever()
+          ports:
+            - {name: http, containerPort: 8080}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-sink
+  namespace: demo
+spec:
+  selector: {app: alert-sink}
+  ports:
+    - {name: http, port: 80, targetPort: http}

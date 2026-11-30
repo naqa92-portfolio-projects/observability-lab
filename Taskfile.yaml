@@ -1,0 +1,91 @@
+version: '3'
+
+env:
+  KUBECONFIG: '{{.ROOT_DIR}}/.kube/config'
+  HELM_CONFIG_HOME: '{{.ROOT_DIR}}/.helm'
+  HELM_CACHE_HOME: '{{.ROOT_DIR}}/.helm/cache'
+  HELM_DATA_HOME: '{{.ROOT_DIR}}/.helm/data'
+
+vars:
+  CLUSTER: observability-lab
+  VM_REPO: https://victoriametrics.github.io/helm-charts
+  PROM_REPO: https://prometheus-community.github.io/helm-charts
+  VM_STACK_VERSION: '0.99.1'
+  PROM_CRDS_VERSION: '33.0.2'
+
+tasks:
+  up:
+    desc: Crée le cluster kind et déploie toute la chaîne d'observabilité
+    cmds:
+      - task: cluster
+      - task: stack
+      - task: app
+
+  cluster:
+    desc: Cluster kind à un nœud
+    status:
+      - kind get clusters | grep -qx {{.CLUSTER}}
+    cmds:
+      - mkdir -p .kube
+      - kind create cluster --config kind/cluster.yaml --wait 120s
+
+  stack:
+    desc: CRDs Prometheus Operator, puis la stack VictoriaMetrics (métriques, logs, traces, Grafana)
+    cmds:
+      - helm upgrade --install prometheus-operator-crds prometheus-operator-crds --repo {{.PROM_REPO}} --version {{.PROM_CRDS_VERSION}} --namespace monitoring --create-namespace --wait
+      - helm upgrade --install vmks victoria-metrics-k8s-stack --repo {{.VM_REPO}} --version {{.VM_STACK_VERSION}} --namespace monitoring -f helm/victoria-metrics-k8s-stack.yaml --wait --timeout 10m
+      - kubectl apply -f k8s/monitoring/
+
+  app:
+    desc: Construit demo-api, la charge dans kind et déploie l'application, le générateur de charge et le récepteur d'alertes
+    cmds:
+      - docker build -q -t demo-api:local app
+      - kind load docker-image demo-api:local --name {{.CLUSTER}}
+      - kubectl apply -f k8s/app/demo-api.yaml
+      - kubectl apply -f k8s/app/alert-sink.yaml -f k8s/app/alerts.yaml
+      - kubectl -n demo rollout restart deployment/demo-api
+      - kubectl -n demo rollout status deployment/demo-api deployment/loadgen deployment/alert-sink --timeout 180s
+
+  grafana:
+    desc: Grafana sur http://localhost:3000 (admin / admin)
+    cmds:
+      - kubectl -n monitoring port-forward svc/vmks-grafana 3000:80
+
+  chaos:latency:
+    desc: Ajoute 800 ms de latence à demo-api (déclenche DemoApiHighLatency)
+    cmds:
+      - task: chaos
+        vars: {QUERY: latency_ms=800&error_ratio=0}
+
+  chaos:errors:
+    desc: Fait échouer 20 % des requêtes de demo-api (déclenche DemoApiHighErrorRate)
+    cmds:
+      - task: chaos
+        vars: {QUERY: latency_ms=0&error_ratio=0.2}
+
+  chaos:reset:
+    desc: Retire toute injection de panne
+    cmds:
+      - task: chaos
+        vars: {QUERY: latency_ms=0&error_ratio=0}
+
+  chaos:
+    internal: true
+    cmds:
+      - for pod in $(kubectl -n demo get pods -l app=demo-api -o name); do kubectl -n demo exec "$pod" -- python -c "import urllib.request; print(urllib.request.urlopen(urllib.request.Request('http://localhost:8080/chaos?{{.QUERY}}', method='POST')).read().decode())"; done
+
+  alerts:
+    desc: Alertes actives vues par Alertmanager, puis notifications reçues par alert-sink
+    cmds:
+      - kubectl get --raw "/api/v1/namespaces/monitoring/services/http:vmalertmanager-vmks:9093/proxy/api/v2/alerts" | jq -r '.[] | "\(.status.state)\t\(.labels.severity)\t\(.labels.alertname)\t\(.annotations.summary // "")"'
+      - kubectl -n demo logs deploy/alert-sink --tail 20
+
+  verify:
+    desc: Vérifie la chaîne de bout en bout (scrape, règles, logs, traces, alerting)
+    cmds:
+      - ./scripts/verify.sh
+
+  down:
+    desc: Supprime le cluster
+    cmds:
+      - kind delete cluster --name {{.CLUSTER}}
