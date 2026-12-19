@@ -1,27 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
-         <loc>https://naqa92-portfolio-projects.github.io/observability-lab/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/"/>
     </url>
     <url>
-         <loc>https://naqa92-portfolio-projects.github.io/observability-lab/alerting/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/alerting/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/alerting/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/alerting/"/>
     </url>
     <url>
-         <loc>https://naqa92-portfolio-projects.github.io/observability-lab/architecture/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/architecture/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/architecture/"/>
     </url>
     <url>
-         <loc>https://naqa92-portfolio-projects.github.io/observability-lab/decisions/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/decisions/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/decisions/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/decisions/"/>
     </url>
     <url>
-         <loc>https://naqa92-portfolio-projects.github.io/observability-lab/demo/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/demo/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/demo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/demo/"/>
     </url>
     <url>
-         <loc>https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/runbooks/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/en/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/en/alerting/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/alerting/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/alerting/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/en/architecture/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/architecture/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/en/decisions/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/decisions/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/decisions/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/en/demo/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/demo/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/demo/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/observability-lab/en/runbooks/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/observability-lab/en/runbooks/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/"/>
     </url>
 </urlset>
