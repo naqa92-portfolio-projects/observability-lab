@@ -1,0 +1,12 @@
+[project]
+name = "observability-lab-docs"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "mkdocs-material==9.7.7",
+  "mkdocs-static-i18n==1.3.1",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "3 days"
