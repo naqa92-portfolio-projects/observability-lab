@@ -4,6 +4,8 @@ Chaîne d'observabilité compatible Prometheus sur Kubernetes, lancée en une co
 
 **Documentation : https://naqa92-portfolio-projects.github.io/observability-lab/**
 
+🇬🇧 English documentation: https://naqa92-portfolio-projects.github.io/observability-lab/en/
+
 ![Dashboard Golden Signals pendant un incident](docs/img/dashboard-golden-signals.png)
 
 | | |

@@ -42,6 +42,24 @@ theme:
 
 plugins:
   - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: fr
+          default: true
+          name: Français
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: "Prometheus-compatible observability stack on Kubernetes: metrics, logs, traces and alerting"
+          nav_translations:
+            Accueil: Home
+            Démo d'incident: Incident demo
+            Décisions: Decisions
 
 markdown_extensions:
   - admonition
