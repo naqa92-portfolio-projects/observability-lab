@@ -4,7 +4,7 @@
     "kubectl@latest",
     "kubernetes-helm@latest",
     "go-task@latest",
-    "jq@latest"
+    "jq@1.8.2"
   ],
   "shell": {
     "init_hook": []
