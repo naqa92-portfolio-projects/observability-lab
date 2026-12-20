@@ -80,6 +80,15 @@ tasks:
       - kubectl get --raw "/api/v1/namespaces/monitoring/services/http:vmalertmanager-vmks:9093/proxy/api/v2/alerts" | jq -r '.[] | "\(.status.state)\t\(.labels.severity)\t\(.labels.alertname)\t\(.annotations.summary // "")"'
       - kubectl -n demo logs deploy/alert-sink --tail 20
 
+  check:
+    desc: Image, documentation et rendu Helm, sans cluster (ce que la CI exige)
+    cmds:
+      - docker build -q -t demo-api:local app
+      - docker run --rm demo-api:local python -c "import main"
+      - uv run --locked --no-build mkdocs build --strict
+      - helm template prometheus-operator-crds prometheus-operator-crds --repo {{.PROM_REPO}} --version {{.PROM_CRDS_VERSION}} --namespace monitoring > /dev/null
+      - helm template vmks victoria-metrics-k8s-stack --repo {{.VM_REPO}} --version {{.VM_STACK_VERSION}} --namespace monitoring -f helm/victoria-metrics-k8s-stack.yaml > /dev/null
+
   verify:
     desc: Vérifie la chaîne de bout en bout (scrape, règles, logs, traces, alerting)
     cmds:

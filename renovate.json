@@ -35,11 +35,19 @@
       "extractVersionTemplate": "^v(?<version>.*)$"
     },
     {
-      "description": "uv installé par publish-docs (UV_VERSION)",
+      "description": "uv installé par les workflows (UV_VERSION)",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/publish-docs\\.yml$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
       "matchStrings": ["UV_VERSION:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "astral-sh/uv",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "devbox installé par la CI (devbox-version)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["devbox-version:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "jetify-com/devbox",
       "datasourceTemplate": "github-releases"
     },
     {
@@ -81,7 +89,7 @@
     {
       "description": "uv : la somme SHA256 voisine ne suit pas la version",
       "matchDepNames": ["astral-sh/uv"],
-      "prBodyNotes": ["Mettre à jour `UV_SHA256` (`uv-x86_64-unknown-linux-gnu.tar.gz.sha256` de la release), faute de quoi le job échoue."]
+      "prBodyNotes": ["Mettre à jour `UV_SHA256` dans `ci.yml` et `publish-docs.yml` (`uv-x86_64-unknown-linux-gnu.tar.gz.sha256` de la release), faute de quoi le job échoue."]
     },
     {
       "description": "Stack VictoriaMetrics et plugins Grafana : un plugin peut exiger une version minimale du serveur, ils montent ensemble",
