@@ -6,3 +6,14 @@ run gitleaks git --pre-commit --staged --redact --no-banner
 if git diff --cached --name-only --diff-filter=ACMR -- .github | grep -q .; then
   run zizmor --offline --collect=workflows,actions,dependabot .
 fi
+
+staged() { git diff --cached --name-only -z --diff-filter=ACMR -- '*.py'; }
+uv=$(command -v uv || echo "devbox run -q -- uv")
+ruff="$uv run --quiet --locked --project app ruff format --force-exclude"
+# Réindexer un fichier indexé en partie y ajouterait ses autres modifications : il est seulement contrôlé.
+if staged | xargs -0 -r git diff --quiet --; then
+  staged | xargs -0 -r $ruff --quiet
+  staged | xargs -0 -r git add --
+else
+  staged | xargs -0 -r $ruff --check
+fi

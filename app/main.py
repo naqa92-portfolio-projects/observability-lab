@@ -45,7 +45,12 @@ CHAOS_ERRORS = Gauge("demo_chaos_error_ratio", "Part des requêtes forcées en e
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         span = trace.get_current_span().get_span_context()
-        entry = {"ts": self.formatTime(record), "level": record.levelname, "msg": record.getMessage(), "service": SERVICE}
+        entry = {
+            "ts": self.formatTime(record),
+            "level": record.levelname,
+            "msg": record.getMessage(),
+            "service": SERVICE,
+        }
         if span.is_valid:
             entry["trace_id"] = format(span.trace_id, "032x")
             entry["span_id"] = format(span.span_id, "016x")
@@ -66,7 +71,9 @@ chaos_lock = threading.Lock()
 def load_order(order_id: int, latency: float, error_ratio: float) -> dict:
     # La latence injectée tombe dans le span base de données, l'erreur dans le span paiement :
     # la trace montre où se trouve le problème.
-    with tracer.start_as_current_span("db.select order", attributes={"db.system": "postgresql", "db.operation": "SELECT"}):
+    with tracer.start_as_current_span(
+        "db.select order", attributes={"db.system": "postgresql", "db.operation": "SELECT"}
+    ):
         time.sleep(random.uniform(0.005, 0.03) + latency)
     with tracer.start_as_current_span("payment.authorize") as span:
         time.sleep(random.uniform(0.002, 0.01))

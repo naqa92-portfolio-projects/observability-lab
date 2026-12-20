@@ -14,7 +14,9 @@
     "**/tests/**",
     "**/__fixtures__/**",
     ".github/workflows/secrets-scan.yml",
-    ".github/actions/secrets-scan/action.yml"
+    ".github/actions/secrets-scan/action.yml",
+    ".github/workflows/lint-python.yml",
+    ".github/actions/lint-python/action.yml"
   ],
   "kubernetes": {
     "managerFilePatterns": ["/^k8s/.+\\.yaml$/"]

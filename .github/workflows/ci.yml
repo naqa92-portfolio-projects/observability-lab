@@ -18,6 +18,13 @@ jobs:
       contents: read
     uses: $/.github/workflows/secrets-scan.yml
 
+  lint-python:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/lint-python.yml
+    with:
+      working-directory: app
+
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
