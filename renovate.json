@@ -1,64 +1,56 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "group:allNonMajor", "helpers:pinGitHubActionDigestsToSemver"],
-  "timezone": "Europe/Paris",
-  "schedule": ["* 0-5 * * 1"],
-  "updateNotScheduled": false,
-  "ignorePaths": [
-    "**/node_modules/**",
-    "**/bower_components/**",
-    "**/vendor/**",
-    "**/examples/**",
-    "**/__tests__/**",
-    "**/test/**",
-    "**/tests/**",
-    "**/__fixtures__/**",
-    ".github/workflows/secrets-scan.yml",
-    ".github/actions/secrets-scan/action.yml",
-    ".github/workflows/lint-python.yml",
-    ".github/actions/lint-python/action.yml"
+  "extends": [
+    "github>naqa92/ci-standards"
   ],
   "kubernetes": {
-    "managerFilePatterns": ["/^k8s/.+\\.yaml$/"]
+    "managerFilePatterns": [
+      "/^k8s/.+\\.yaml$/"
+    ]
   },
   "customDatasources": {
     "grafana-plugin": {
       "defaultRegistryUrlTemplate": "https://grafana.com/api/plugins/{{packageName}}/versions",
       "format": "json",
-      "transformTemplates": ["{\"releases\": items.{\"version\": version, \"releaseTimestamp\": createdAt}}"]
+      "transformTemplates": [
+        "{\"releases\": items.{\"version\": version, \"releaseTimestamp\": createdAt}}"
+      ]
     }
   },
   "customManagers": [
     {
-      "description": "go-task/setup-task : version de Task (with.version), que l'action ne fait pas monter avec son SHA",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": ["uses:[ \\t]*go-task/setup-task@[^\\n]*\\n(?:[ \\t]+[^-\\s][^\\n]*\\n)*?[ \\t]+version:[ \\t]*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?"],
-      "depNameTemplate": "go-task/task",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.*)$"
-    },
-    {
       "description": "uv installé par les workflows (UV_VERSION)",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": ["UV_VERSION:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "UV_VERSION:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
       "depNameTemplate": "astral-sh/uv",
       "datasourceTemplate": "github-releases"
     },
     {
       "description": "devbox installé par la CI (devbox-version)",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": ["devbox-version:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "devbox-version:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
       "depNameTemplate": "jetify-com/devbox",
       "datasourceTemplate": "github-releases"
     },
     {
       "description": "Chart victoria-metrics-k8s-stack installé par task stack",
       "customType": "regex",
-      "managerFilePatterns": ["/^Taskfile\\.yaml$/"],
-      "matchStrings": ["VM_STACK_VERSION: '(?<currentValue>[^']+)'"],
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "VM_STACK_VERSION: '(?<currentValue>[^']+)'"
+      ],
       "depNameTemplate": "victoria-metrics-k8s-stack",
       "datasourceTemplate": "helm",
       "registryUrlTemplate": "https://victoriametrics.github.io/helm-charts"
@@ -66,8 +58,12 @@
     {
       "description": "Chart prometheus-operator-crds installé par task stack",
       "customType": "regex",
-      "managerFilePatterns": ["/^Taskfile\\.yaml$/"],
-      "matchStrings": ["PROM_CRDS_VERSION: '(?<currentValue>[^']+)'"],
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "PROM_CRDS_VERSION: '(?<currentValue>[^']+)'"
+      ],
       "depNameTemplate": "prometheus-operator-crds",
       "datasourceTemplate": "helm",
       "registryUrlTemplate": "https://prometheus-community.github.io/helm-charts"
@@ -75,35 +71,43 @@
     {
       "description": "Plugins Grafana installés par le chart au démarrage du pod",
       "customType": "regex",
-      "managerFilePatterns": ["/^helm/victoria-metrics-k8s-stack\\.yaml$/"],
-      "matchStrings": ["- (?<depName>[a-z0-9-]+-(?:datasource|panel|app))@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "managerFilePatterns": [
+        "/^helm/victoria-metrics-k8s-stack\\.yaml$/"
+      ],
+      "matchStrings": [
+        "- (?<depName>[a-z0-9-]+-(?:datasource|panel|app))@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
       "datasourceTemplate": "custom.grafana-plugin",
       "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
-    { "description": "Patchs et digests : attendre 3 jours", "matchUpdateTypes": ["patch", "digest"], "minimumReleaseAge": "3 days" },
-    { "description": "Minors et majeures : attendre 7 jours", "matchUpdateTypes": ["minor", "major"], "minimumReleaseAge": "7 days" },
-    {
-      "description": "Task : le checksum de setup-task ne suit pas la version",
-      "matchDepNames": ["go-task/task"],
-      "groupName": "task",
-      "prBodyNotes": ["Mettre à jour `with.checksum` de `go-task/setup-task` : SHA256 de l'archive de la plateforme du runner (ligne de `task_checksums.txt` de la release), faute de quoi le job échoue."]
-    },
     {
       "description": "uv : la somme SHA256 voisine ne suit pas la version",
-      "matchDepNames": ["astral-sh/uv"],
-      "prBodyNotes": ["Mettre à jour `UV_SHA256` dans `ci.yml` et `publish-docs.yml` (`uv-x86_64-unknown-linux-gnu.tar.gz.sha256` de la release), faute de quoi le job échoue."]
+      "matchDepNames": [
+        "astral-sh/uv"
+      ],
+      "prBodyNotes": [
+        "Mettre à jour `UV_SHA256` dans `ci.yml` et `publish-docs.yml` (`uv-x86_64-unknown-linux-gnu.tar.gz.sha256` de la release), faute de quoi le job échoue."
+      ]
     },
     {
       "description": "Stack VictoriaMetrics et plugins Grafana : un plugin peut exiger une version minimale du serveur, ils montent ensemble",
-      "matchPackageNames": ["victoria-metrics-k8s-stack", "victoriametrics-logs-datasource", "victoriametrics-metrics-datasource"],
+      "matchPackageNames": [
+        "victoria-metrics-k8s-stack",
+        "victoriametrics-logs-datasource",
+        "victoriametrics-metrics-datasource"
+      ],
       "groupName": "victoriametrics",
-      "prBodyNotes": ["Avant de fusionner : `task up` puis `task verify`, et une requête sur la datasource VictoriaLogs dans Grafana."]
+      "prBodyNotes": [
+        "Avant de fusionner : `task up` puis `task verify`, et une requête sur la datasource VictoriaLogs dans Grafana."
+      ]
     },
     {
       "description": "Devbox : paquets Nix, risque de casse au packaging ; les versions du poste se montent à la main",
-      "matchManagers": ["devbox"],
+      "matchManagers": [
+        "devbox"
+      ],
       "enabled": false
     }
   ]
