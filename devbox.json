@@ -4,9 +4,13 @@
     "kubectl@latest",
     "kubernetes-helm@latest",
     "go-task@latest",
-    "jq@latest"
+    "jq@latest",
+    "gitleaks@8.30.1",
+    "zizmor@1.30.1"
   ],
   "shell": {
-    "init_hook": []
+    "init_hook": [
+      "[ \"$(git -C \"$DEVBOX_PROJECT_ROOT\" config core.hooksPath)\" = .githooks ] || git -C \"$DEVBOX_PROJECT_ROOT\" config core.hooksPath .githooks || true"
+    ]
   }
 }
