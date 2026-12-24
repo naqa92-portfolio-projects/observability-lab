@@ -1,15 +1,14 @@
-# Incident demo
+# Deliberate failure injection in the lab
 
-A deliberate incident, from detection to diagnosis, handled as it would be on call.
+This exercise deliberately injects two faults into a local Kubernetes cluster to test detection, diagnosis and recovery.
 
 ## 1. Trigger the failure
 
 ```bash
-devbox run -- task chaos:latency   # 800 ms in the database access
-devbox run -- task chaos:errors    # 20% of payment failures
+devbox run -- task chaos:both
 ```
 
-Both failures can be combined. They are injected into specific spans of the application (`db.select order` for latency, `payment.authorize` for the error), as a real slow or failing dependency would do.
+I injected 800 ms of latency into `db.select order` and a 20% failure probability into `payment.authorize`. Use `chaos:both` to set both on every replica. Running `chaos:latency` followed by `chaos:errors` resets latency to zero.
 
 ## 2. Detection: the dashboard
 
@@ -20,7 +19,7 @@ Within a minute, the four golden signals tell the story:
 - **Errors**: the share of 5xx goes from 0 to about 20%, above the 5% threshold.
 - **Latency**: p95 goes from about 50 ms to nearly a second, above the 500 ms threshold.
 - **Traffic**: throughput drops; the load generator waits for each response, so a slower API serves fewer requests.
-- **Saturation**: CPU and memory do not rise, so the cause is not the service's capacity.
+- **Saturation**: CPU and memory stay flat. I checked the time spent in each operation before considering more replicas.
 
 The last panel shows what was injected: in real life, it would be the deployments line.
 
@@ -47,7 +46,16 @@ The `trace_id` opens the trace. It locates both failures: 829 ms out of 840 in `
 
 ## 5. Back to normal
 
+The trace identified two separate injected faults. I removed both without restarting the API so I could keep following the same replicas. I checked the notifications again after the metrics window and alert evaluations caught up.
+
 ```bash
 devbox run -- task chaos:reset
-devbox run -- task alerts   # alerts turn "resolved", Alertmanager notifies the resolution
+devbox run -- task alerts
+```
+
+On replay, `alert-sink` recorded these transitions. The summary can still show the last value above the threshold. Check `status` to confirm resolution.
+
+```text
+DemoApiHighLatency    team    firing → resolved
+DemoApiHighErrorRate  oncall  firing → resolved
 ```

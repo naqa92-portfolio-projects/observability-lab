@@ -1,15 +1,14 @@
-# Démo d'incident
+# Panne volontairement provoquée en lab
 
-Un incident provoqué, de la détection au diagnostic, comme on le mènerait en astreinte.
+Cet exercice provoque volontairement deux pannes dans un cluster Kubernetes local pour vérifier la détection, le diagnostic et le retour à la normale.
 
 ## 1. Provoquer la panne
 
 ```bash
-devbox run -- task chaos:latency   # 800 ms dans l'accès base de données
-devbox run -- task chaos:errors    # 20 % d'échecs du paiement
+devbox run -- task chaos:both
 ```
 
-Les deux pannes peuvent se cumuler. Elles sont injectées dans des spans précis de l'application (`db.select order` pour la latence, `payment.authorize` pour l'erreur), comme le ferait une vraie dépendance lente ou en échec.
+J’ai ajouté 800 ms à `db.select order` et une probabilité d’échec de 20 % à `payment.authorize`. La tâche `chaos:both` règle les deux paramètres sur chaque réplique. Enchaîner `chaos:latency` puis `chaos:errors` remet la latence à zéro.
 
 ## 2. Détection : le dashboard
 
@@ -20,7 +19,7 @@ En une minute, les quatre golden signals racontent l'incident :
 - **Erreurs** : la part de 5xx passe de 0 à environ 20 %, au-dessus du seuil de 5 %.
 - **Latence** : le p95 passe d'environ 50 ms à près d'une seconde, au-dessus du seuil de 500 ms.
 - **Trafic** : le débit chute ; le générateur de charge attend chaque réponse, une API plus lente sert donc moins de requêtes.
-- **Saturation** : CPU et mémoire ne montent pas, la cause n'est pas la capacité du service.
+- **Saturation** : CPU et mémoire restent stables. Avant d’ajouter des répliques, j’ai vérifié le temps passé dans chaque opération.
 
 Le dernier panneau montre ce qui a été injecté : en vrai, ce serait la ligne des déploiements.
 
@@ -47,7 +46,16 @@ Le `trace_id` ouvre la trace. Elle localise les deux pannes : 829 ms sur 840 dan
 
 ## 5. Retour à la normale
 
+La trace montrait deux pannes injectées distinctes. J’ai retiré les deux injections sans redémarrer l’API pour continuer à observer les mêmes répliques. J’ai relu les notifications après le renouvellement de la fenêtre de mesure et la réévaluation des alertes.
+
 ```bash
 devbox run -- task chaos:reset
-devbox run -- task alerts   # les alertes passent en "resolved", Alertmanager notifie la résolution
+devbox run -- task alerts
+```
+
+Au rejeu, `alert-sink` a enregistré ces transitions. Le résumé peut encore afficher la dernière valeur au-dessus du seuil. C’est le champ `status` qui confirme la résolution.
+
+```text
+DemoApiHighLatency    team    firing → resolved
+DemoApiHighErrorRate  oncall  firing → resolved
 ```

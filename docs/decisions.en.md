@@ -2,7 +2,7 @@
 
 ## VictoriaMetrics rather than Prometheus
 
-**Context.** The stack comes from taloslab, my personal Kubernetes platform, where it runs continuously.
+**Constraint.** I wanted to keep existing Prometheus rules and dashboards while running metrics, logs and traces on one local cluster.
 
 **Decision.** VMSingle for storage, vmagent for collection, vmalert for rules, with Prometheus objects and language.
 
@@ -16,7 +16,7 @@ The application declares a `ServiceMonitor` and a `PrometheusRule`, not a `VMSer
 
 ## Instrumentation with the OpenTelemetry SDK
 
-In taloslab, I first traced applications with eBPF, without touching the code. The probes disturbed the instrumented processes, which I proved with an A/B test on a pod, for about 350 Mi of memory per node. For an application whose code you control, the SDK does better without privileges: this is what demo-api uses.
+I needed to tell a slow database call from a failed payment within one request. I used the SDK to name both spans and write the current `trace_id` to the logs. Matching timestamps alone is ambiguous under concurrent load. I maintain the instrumentation alongside the application. For an application I could not modify, I would evaluate external instrumentation such as eBPF.
 
 ## Metrics in Prometheus format, traces in OTLP
 
