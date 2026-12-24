@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#incident-demo" class="md-skip">
+        <a href="#deliberate-failure-injection-in-the-lab" class="md-skip">
           Skip to content
         </a>
       
@@ -650,13 +650,12 @@
   
 
 
-<h1 id="incident-demo">Incident demo<a class="headerlink" href="#incident-demo" title="Permanent link">#</a></h1>
-<p>A deliberate incident, from detection to diagnosis, handled as it would be on call.</p>
+<h1 id="deliberate-failure-injection-in-the-lab">Deliberate failure injection in the lab<a class="headerlink" href="#deliberate-failure-injection-in-the-lab" title="Permanent link">#</a></h1>
+<p>This exercise deliberately injects two faults into a local Kubernetes cluster to test detection, diagnosis and recovery.</p>
 <h2 id="1-trigger-the-failure">1. Trigger the failure<a class="headerlink" href="#1-trigger-the-failure" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:latency<span class="w">   </span><span class="c1"># 800 ms in the database access</span>
-devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:errors<span class="w">    </span><span class="c1"># 20% of payment failures</span>
+<div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:both
 </code></pre></div>
-<p>Both failures can be combined. They are injected into specific spans of the application (<code>db.select order</code> for latency, <code>payment.authorize</code> for the error), as a real slow or failing dependency would do.</p>
+<p>I injected 800 ms of latency into <code>db.select order</code> and a 20% failure probability into <code>payment.authorize</code>. Use <code>chaos:both</code> to set both on every replica. Running <code>chaos:latency</code> followed by <code>chaos:errors</code> resets latency to zero.</p>
 <h2 id="2-detection-the-dashboard">2. Detection: the dashboard<a class="headerlink" href="#2-detection-the-dashboard" title="Permanent link">#</a></h2>
 <p><img alt="Golden Signals dashboard" src="../../img/dashboard-golden-signals.png" /></p>
 <p>Within a minute, the four golden signals tell the story:</p>
@@ -664,7 +663,7 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <li><strong>Errors</strong>: the share of 5xx goes from 0 to about 20%, above the 5% threshold.</li>
 <li><strong>Latency</strong>: p95 goes from about 50 ms to nearly a second, above the 500 ms threshold.</li>
 <li><strong>Traffic</strong>: throughput drops; the load generator waits for each response, so a slower API serves fewer requests.</li>
-<li><strong>Saturation</strong>: CPU and memory do not rise, so the cause is not the service's capacity.</li>
+<li><strong>Saturation</strong>: CPU and memory stay flat. I checked the time spent in each operation before considering more replicas.</li>
 </ul>
 <p>The last panel shows what was injected: in real life, it would be the deployments line.</p>
 <h2 id="3-alert-alertmanager">3. Alert: Alertmanager<a class="headerlink" href="#3-alert-alertmanager" title="Permanent link">#</a></h2>
@@ -679,8 +678,13 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <p><img alt="Failing trace in VictoriaTraces" src="../../img/trace.png" /></p>
 <p>The <code>trace_id</code> opens the trace. It locates both failures: 829 ms out of 840 in <code>db.select order</code> (the latency), and the exception on <code>payment.authorize</code> (the error). From the trace, "Related logs" goes back to the logs of the same request.</p>
 <h2 id="5-back-to-normal">5. Back to normal<a class="headerlink" href="#5-back-to-normal" title="Permanent link">#</a></h2>
+<p>The trace identified two separate injected faults. I removed both without restarting the API so I could keep following the same replicas. I checked the notifications again after the metrics window and alert evaluations caught up.</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:reset
-devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>alerts<span class="w">   </span><span class="c1"># alerts turn "resolved", Alertmanager notifies the resolution</span>
+devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>alerts
+</code></pre></div>
+<p>On replay, <code>alert-sink</code> recorded these transitions. The summary can still show the last value above the threshold. Check <code>status</code> to confirm resolution.</p>
+<div class="highlight"><pre><span></span><code>DemoApiHighLatency    team    firing → resolved
+DemoApiHighErrorRate  oncall  firing → resolved
 </code></pre></div>
 
 

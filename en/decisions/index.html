@@ -650,14 +650,14 @@
 
 <h1 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">#</a></h1>
 <h2 id="victoriametrics-rather-than-prometheus">VictoriaMetrics rather than Prometheus<a class="headerlink" href="#victoriametrics-rather-than-prometheus" title="Permanent link">#</a></h2>
-<p><strong>Context.</strong> The stack comes from taloslab, my personal Kubernetes platform, where it runs continuously.</p>
+<p><strong>Constraint.</strong> I wanted to keep existing Prometheus rules and dashboards while running metrics, logs and traces on one local cluster.</p>
 <p><strong>Decision.</strong> VMSingle for storage, vmagent for collection, vmalert for rules, with Prometheus objects and language.</p>
 <p><strong>Why.</strong> Same data model, same PromQL (MetricsQL is a superset of it), same exporters, same Alertmanager, same Prometheus Operator CRDs, with lower memory and disk usage. The same family covers logs (VictoriaLogs) and traces (VictoriaTraces) in a single Helm release.</p>
 <p><strong>What it costs.</strong> One more component to know (the VictoriaMetrics operator and its conversion of Prometheus CRDs). The skills remain those of Prometheus: a team coming from it finds its objects again.</p>
 <h2 id="prometheus-operator-crds-not-victoriametrics-crds">Prometheus Operator CRDs, not VictoriaMetrics CRDs<a class="headerlink" href="#prometheus-operator-crds-not-victoriametrics-crds" title="Permanent link">#</a></h2>
 <p>The application declares a <code>ServiceMonitor</code> and a <code>PrometheusRule</code>, not a <code>VMServiceScrape</code> or a <code>VMRule</code>. Its manifests stay portable to any Prometheus Operator stack; the conversion is the operator's job.</p>
 <h2 id="instrumentation-with-the-opentelemetry-sdk">Instrumentation with the OpenTelemetry SDK<a class="headerlink" href="#instrumentation-with-the-opentelemetry-sdk" title="Permanent link">#</a></h2>
-<p>In taloslab, I first traced applications with eBPF, without touching the code. The probes disturbed the instrumented processes, which I proved with an A/B test on a pod, for about 350 Mi of memory per node. For an application whose code you control, the SDK does better without privileges: this is what demo-api uses.</p>
+<p>I needed to tell a slow database call from a failed payment within one request. I used the SDK to name both spans and write the current <code>trace_id</code> to the logs. Matching timestamps alone is ambiguous under concurrent load. I maintain the instrumentation alongside the application. For an application I could not modify, I would evaluate external instrumentation such as eBPF.</p>
 <h2 id="metrics-in-prometheus-format-traces-in-otlp">Metrics in Prometheus format, traces in OTLP<a class="headerlink" href="#metrics-in-prometheus-format-traces-in-otlp" title="Permanent link">#</a></h2>
 <p>Metrics stay exposed on <code>/metrics</code> and scraped: this is the model operations teams know, and <code>up</code> tells whether the target answers. Traces leave in OTLP, the standard format every backend accepts.</p>
 <h2 id="a-webhook-as-alert-receiver">A webhook as alert receiver<a class="headerlink" href="#a-webhook-as-alert-receiver" title="Permanent link">#</a></h2>

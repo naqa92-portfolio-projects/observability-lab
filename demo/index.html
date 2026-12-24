@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#demo-dincident" class="md-skip">
+        <a href="#panne-volontairement-provoquee-en-lab" class="md-skip">
           Aller au contenu
         </a>
       
@@ -650,13 +650,12 @@
   
 
 
-<h1 id="demo-dincident">Démo d'incident<a class="headerlink" href="#demo-dincident" title="Permanent link">#</a></h1>
-<p>Un incident provoqué, de la détection au diagnostic, comme on le mènerait en astreinte.</p>
+<h1 id="panne-volontairement-provoquee-en-lab">Panne volontairement provoquée en lab<a class="headerlink" href="#panne-volontairement-provoquee-en-lab" title="Permanent link">#</a></h1>
+<p>Cet exercice provoque volontairement deux pannes dans un cluster Kubernetes local pour vérifier la détection, le diagnostic et le retour à la normale.</p>
 <h2 id="1-provoquer-la-panne">1. Provoquer la panne<a class="headerlink" href="#1-provoquer-la-panne" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:latency<span class="w">   </span><span class="c1"># 800 ms dans l'accès base de données</span>
-devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:errors<span class="w">    </span><span class="c1"># 20 % d'échecs du paiement</span>
+<div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:both
 </code></pre></div>
-<p>Les deux pannes peuvent se cumuler. Elles sont injectées dans des spans précis de l'application (<code>db.select order</code> pour la latence, <code>payment.authorize</code> pour l'erreur), comme le ferait une vraie dépendance lente ou en échec.</p>
+<p>J’ai ajouté 800 ms à <code>db.select order</code> et une probabilité d’échec de 20 % à <code>payment.authorize</code>. La tâche <code>chaos:both</code> règle les deux paramètres sur chaque réplique. Enchaîner <code>chaos:latency</code> puis <code>chaos:errors</code> remet la latence à zéro.</p>
 <h2 id="2-detection-le-dashboard">2. Détection : le dashboard<a class="headerlink" href="#2-detection-le-dashboard" title="Permanent link">#</a></h2>
 <p><img alt="Dashboard Golden Signals" src="../img/dashboard-golden-signals.png" /></p>
 <p>En une minute, les quatre golden signals racontent l'incident :</p>
@@ -664,7 +663,7 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <li><strong>Erreurs</strong> : la part de 5xx passe de 0 à environ 20 %, au-dessus du seuil de 5 %.</li>
 <li><strong>Latence</strong> : le p95 passe d'environ 50 ms à près d'une seconde, au-dessus du seuil de 500 ms.</li>
 <li><strong>Trafic</strong> : le débit chute ; le générateur de charge attend chaque réponse, une API plus lente sert donc moins de requêtes.</li>
-<li><strong>Saturation</strong> : CPU et mémoire ne montent pas, la cause n'est pas la capacité du service.</li>
+<li><strong>Saturation</strong> : CPU et mémoire restent stables. Avant d’ajouter des répliques, j’ai vérifié le temps passé dans chaque opération.</li>
 </ul>
 <p>Le dernier panneau montre ce qui a été injecté : en vrai, ce serait la ligne des déploiements.</p>
 <h2 id="3-alerte-alertmanager">3. Alerte : Alertmanager<a class="headerlink" href="#3-alerte-alertmanager" title="Permanent link">#</a></h2>
@@ -679,8 +678,13 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <p><img alt="Trace en erreur dans VictoriaTraces" src="../img/trace.png" /></p>
 <p>Le <code>trace_id</code> ouvre la trace. Elle localise les deux pannes : 829 ms sur 840 dans <code>db.select order</code> (la latence), et l'exception sur <code>payment.authorize</code> (l'erreur). Depuis la trace, « Related logs » revient aux logs de la même requête.</p>
 <h2 id="5-retour-a-la-normale">5. Retour à la normale<a class="headerlink" href="#5-retour-a-la-normale" title="Permanent link">#</a></h2>
+<p>La trace montrait deux pannes injectées distinctes. J’ai retiré les deux injections sans redémarrer l’API pour continuer à observer les mêmes répliques. J’ai relu les notifications après le renouvellement de la fenêtre de mesure et la réévaluation des alertes.</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>chaos:reset
-devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>alerts<span class="w">   </span><span class="c1"># les alertes passent en "resolved", Alertmanager notifie la résolution</span>
+devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>alerts
+</code></pre></div>
+<p>Au rejeu, <code>alert-sink</code> a enregistré ces transitions. Le résumé peut encore afficher la dernière valeur au-dessus du seuil. C’est le champ <code>status</code> qui confirme la résolution.</p>
+<div class="highlight"><pre><span></span><code>DemoApiHighLatency    team    firing → resolved
+DemoApiHighErrorRate  oncall  firing → resolved
 </code></pre></div>
 
 

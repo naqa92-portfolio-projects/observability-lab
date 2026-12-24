@@ -350,10 +350,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-le-lab-montre" class="md-nav__link">
+  <a href="#ce-que-jai-construit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce que le lab montre
+        Ce que j’ai construit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pourquoi-ce-choix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pourquoi ce choix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#panne-volontairement-provoquee-en-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Panne volontairement provoquée en lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explorer-le-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explorer le lab
       
     </span>
   </a>
@@ -541,10 +574,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-le-lab-montre" class="md-nav__link">
+  <a href="#ce-que-jai-construit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce que le lab montre
+        Ce que j’ai construit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pourquoi-ce-choix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pourquoi ce choix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#panne-volontairement-provoquee-en-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Panne volontairement provoquée en lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explorer-le-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explorer le lab
       
     </span>
   </a>
@@ -583,10 +649,15 @@
 
 
 <h1 id="observability-lab">observability-lab<a class="headerlink" href="#observability-lab" title="Permanent link">#</a></h1>
-<p>Une chaîne d'observabilité complète, compatible Prometheus, qui se lance en une commande sur un cluster kind : métriques, logs, traces, dashboards et alerting, autour d'une application instrumentée comme un service de production.</p>
+<h2 id="ce-que-jai-construit">Ce que j’ai construit<a class="headerlink" href="#ce-que-jai-construit" title="Permanent link">#</a></h2>
+<p>Sur mon cluster Kubernetes personnel, je voulais retrouver l’opération qui fait échouer une requête. J’ai instrumenté une API et relié ses métriques, ses logs et ses traces dans Grafana. Depuis une alerte sur les erreurs HTTP, je peux remonter jusqu’à l’appel de paiement. <a href="architecture/">Voir le parcours</a>.</p>
+<h2 id="pourquoi-ce-choix">Pourquoi ce choix<a class="headerlink" href="#pourquoi-ce-choix" title="Permanent link">#</a></h2>
+<p>Une métrique indique combien de requêtes échouent. Pour comprendre un échec précis, j’ai ajouté le <code>trace_id</code> aux logs JSON. Il faut instrumenter l’application, mais je peux ouvrir la trace exacte sans deviner quelle requête correspond à l’heure du log. <a href="decisions/">Décisions</a>.</p>
+<h2 id="panne-volontairement-provoquee-en-lab">Panne volontairement provoquée en lab<a class="headerlink" href="#panne-volontairement-provoquee-en-lab" title="Permanent link">#</a></h2>
+<p>J’ai simulé une base lente et des paiements en échec. La trace d’une même requête montre où le temps est passé et où l’exception est apparue. J’ai retiré les injections et contrôlé la résolution des alertes. <a href="demo/#1-provoquer-la-panne">Diagnostic et retour à la normale</a>.</p>
 <p><img alt="Dashboard Golden Signals pendant un incident" src="img/dashboard-golden-signals.png" /></p>
 <p><em>Le dashboard de demo-api pendant un incident provoqué : 800 ms de latence et 20 % d'erreurs injectées, seuils d'alerte en rouge.</em></p>
-<h2 id="ce-que-le-lab-montre">Ce que le lab montre<a class="headerlink" href="#ce-que-le-lab-montre" title="Permanent link">#</a></h2>
+<h2 id="explorer-le-lab">Explorer le lab<a class="headerlink" href="#explorer-le-lab" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>Collecte Prometheus</strong> : l'application expose <code>/metrics</code>, un <code>ServiceMonitor</code> la déclare ; node-exporter, kube-state-metrics et cAdvisor couvrent le cluster.</li>
 <li><strong>PromQL et alerting</strong> : règles d'enregistrement et alertes par golden signal dans une <code>PrometheusRule</code>, routage Alertmanager par sévérité, un runbook par alerte.</li>
@@ -594,7 +665,6 @@
 <li><strong>Logs et traces</strong> : logs JSON collectés dans VictoriaLogs, traces OpenTelemetry dans VictoriaTraces, reliés par le <code>trace_id</code>.</li>
 <li><strong>Un incident de bout en bout</strong> : <code>task chaos:errors</code> déclenche l'alerte, le diagnostic passe du dashboard au log, puis à la trace. Voir <a href="demo/">Démo d'incident</a>.</li>
 </ul>
-<p>La stack vient de taloslab, ma plateforme Kubernetes personnelle, réduite ici à l'observabilité. Pourquoi VictoriaMetrics et ce que ça change pour une équipe Prometheus : <a href="decisions/">Décisions</a>.</p>
 <h2 id="lancer-le-lab">Lancer le lab<a class="headerlink" href="#lancer-le-lab" title="Permanent link">#</a></h2>
 <p>Prérequis : Docker et <a href="https://www.jetify.com/devbox">devbox</a>, qui fournit kind, kubectl, Helm, Task et jq aux versions du dépôt.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/observability-lab.git
@@ -629,6 +699,10 @@ Chaîne d'observabilité complète.
 <tr>
 <td><code>task chaos:errors</code></td>
 <td>20 % de réponses 500 : <code>DemoApiHighErrorRate</code></td>
+</tr>
+<tr>
+<td><code>task chaos:both</code></td>
+<td>les deux pannes en un seul appel par réplique</td>
 </tr>
 <tr>
 <td><code>task chaos:reset</code></td>

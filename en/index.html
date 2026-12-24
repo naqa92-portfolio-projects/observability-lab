@@ -350,10 +350,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-the-lab-shows" class="md-nav__link">
+  <a href="#what-i-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the lab shows
+        What I built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-i-chose-this-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why I chose this design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-broke-during-deliberate-fault-injection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What broke during deliberate fault injection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-the-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore the lab
       
     </span>
   </a>
@@ -541,10 +574,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-the-lab-shows" class="md-nav__link">
+  <a href="#what-i-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the lab shows
+        What I built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-i-chose-this-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why I chose this design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-broke-during-deliberate-fault-injection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What broke during deliberate fault injection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-the-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore the lab
       
     </span>
   </a>
@@ -583,10 +649,15 @@
 
 
 <h1 id="observability-lab">observability-lab<a class="headerlink" href="#observability-lab" title="Permanent link">#</a></h1>
-<p>A complete, Prometheus-compatible observability stack that starts with one command on a kind cluster: metrics, logs, traces, dashboards and alerting, around an application instrumented like a production service.</p>
+<h2 id="what-i-built">What I built<a class="headerlink" href="#what-i-built" title="Permanent link">#</a></h2>
+<p>On my personal Kubernetes cluster I wanted to find the operation behind a failed request. I instrumented an API and linked its metrics, logs and traces in Grafana. I can start from an HTTP error alert and follow a request to the payment call. <a href="architecture/">Architecture</a>.</p>
+<h2 id="why-i-chose-this-design">Why I chose this design<a class="headerlink" href="#why-i-chose-this-design" title="Permanent link">#</a></h2>
+<p>A metric tells me how many requests failed. To investigate a specific failure I added the <code>trace_id</code> to JSON logs. This takes application instrumentation but lets me open the exact trace without guessing which request matches a timestamp. <a href="decisions/">Design decisions</a>.</p>
+<h2 id="what-broke-during-deliberate-fault-injection">What broke during deliberate fault injection<a class="headerlink" href="#what-broke-during-deliberate-fault-injection" title="Permanent link">#</a></h2>
+<p>I simulated a slow database and failing payments. A single trace shows where the time went and where the exception occurred. I removed the injected faults and checked that both alerts resolved. <a href="demo/#1-trigger-the-failure">Diagnosis and recovery</a>.</p>
 <p><img alt="Golden Signals dashboard during an incident" src="../img/dashboard-golden-signals.png" /></p>
 <p><em>The demo-api dashboard during a deliberate incident: 800 ms of latency and 20% errors injected, alert thresholds in red.</em></p>
-<h2 id="what-the-lab-shows">What the lab shows<a class="headerlink" href="#what-the-lab-shows" title="Permanent link">#</a></h2>
+<h2 id="explore-the-lab">Explore the lab<a class="headerlink" href="#explore-the-lab" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>Prometheus collection</strong>: the application exposes <code>/metrics</code>, a <code>ServiceMonitor</code> declares it; node-exporter, kube-state-metrics and cAdvisor cover the cluster.</li>
 <li><strong>PromQL and alerting</strong>: recording rules and alerts per golden signal in a <code>PrometheusRule</code>, Alertmanager routing by severity, one runbook per alert.</li>
@@ -594,7 +665,6 @@
 <li><strong>Logs and traces</strong>: JSON logs collected into VictoriaLogs, OpenTelemetry traces in VictoriaTraces, linked by <code>trace_id</code>.</li>
 <li><strong>One incident from end to end</strong>: <code>task chaos:errors</code> triggers the alert, and the diagnosis goes from the dashboard to the log, then to the trace. See <a href="demo/">Incident demo</a>.</li>
 </ul>
-<p>The stack comes from taloslab, my personal Kubernetes platform, reduced here to observability. Why VictoriaMetrics, and what it changes for a Prometheus team: <a href="decisions/">Decisions</a>.</p>
 <h2 id="run-the-lab">Run the lab<a class="headerlink" href="#run-the-lab" title="Permanent link">#</a></h2>
 <p>Prerequisites: Docker and <a href="https://www.jetify.com/devbox">devbox</a>, which provides kind, kubectl, Helm, Task and jq at the versions pinned in the repository.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/observability-lab.git
@@ -629,6 +699,10 @@ Chaîne d'observabilité complète.
 <tr>
 <td><code>task chaos:errors</code></td>
 <td>20% of 500 responses: <code>DemoApiHighErrorRate</code></td>
+</tr>
+<tr>
+<td><code>task chaos:both</code></td>
+<td>inject both faults in one call per replica</td>
 </tr>
 <tr>
 <td><code>task chaos:reset</code></td>
