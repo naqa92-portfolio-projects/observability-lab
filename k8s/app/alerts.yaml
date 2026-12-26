@@ -42,3 +42,13 @@ spec:
           annotations:
             summary: "p95 de demo-api à {{ $value | humanizeDuration }}"
             runbook_url: "https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/#demoapihighlatency"
+        - alert: DemoApiOOMKilled
+          # La dernière raison d'arrêt reste affichée après coup : le redémarrage récent limite l'alerte à l'incident.
+          expr: |
+            kube_pod_container_status_last_terminated_reason{namespace="demo", container="demo-api", reason="OOMKilled"} == 1
+            and on (namespace, pod, container)
+            increase(kube_pod_container_status_restarts_total{namespace="demo", container="demo-api"}[10m]) > 0
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.pod }} tué par manque de mémoire"
+            runbook_url: "https://naqa92-portfolio-projects.github.io/observability-lab/runbooks/#demoapioomkilled"

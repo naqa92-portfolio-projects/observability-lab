@@ -27,3 +27,11 @@ Chaque alerte de demo-api pointe ici par son annotation `runbook_url`.
 1. Dashboard : latence et saturation (requêtes en cours, CPU, mémoire) montent-elles ensemble ? Si oui, le service sature : augmenter les réplicas ou les ressources.
 2. Sinon, traces lentes dans VictoriaTraces (`minDuration` à 500 ms) : quel span porte le temps, base de données, calcul, attente ?
 3. Rapprocher du dernier changement (déploiement, configuration, dépendance).
+
+## DemoApiOOMKilled
+
+**Ce que ça veut dire.** Le noyau a tué un conteneur demo-api qui dépassait sa limite mémoire, il y a moins de dix minutes. Kubernetes l'a relancé, les requêtes en cours sont perdues.
+
+1. Dashboard : la mémoire monte-t-elle avec le trafic ou sans arrêt depuis le démarrage ?
+2. Avec le trafic : relever `limits.memory` ou ajouter des réplicas.
+3. Sans arrêt : fuite. Rapprocher du dernier déploiement et revenir en arrière si elle en vient.

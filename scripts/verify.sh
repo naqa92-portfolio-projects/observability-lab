@@ -15,7 +15,7 @@ check "cibles demo-api scrapées (up == 1)" "$(query 'up{job="demo-api"} == 1')"
 check "métrique http_requests_total présente" "$(query 'http_requests_total{job="demo-api"}')" 1
 check "règles d'enregistrement évaluées (débit, erreurs, p95)" "$(query '{__name__=~"job:http_.*", job="demo-api"}')" 3
 check "règles demo-api chargées dans vmalert" \
-  "$(svc vmalert-vmks:8080 /api/v1/rules | jq '[.data.groups[] | select(.name | startswith("demo-api")) | .rules[]] | length')" 6
+  "$(svc vmalert-vmks:8080 /api/v1/rules | jq '[.data.groups[] | select(.name | startswith("demo-api")) | .rules[]] | length')" 7
 check "logs demo-api dans VictoriaLogs (5 dernières min)" \
   "$(svc vlsingle-vmks:9428 "/select/logsql/query?query=$(jq -rn '"_time:5m service:demo-api"|@uri')&limit=10" | grep -c . || true)" 1
 check "logs demo-api portant un trace_id" \

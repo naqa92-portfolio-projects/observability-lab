@@ -19,6 +19,7 @@ Les règles de demo-api sont dans [`k8s/app/alerts.yaml`](https://github.com/naq
 | `DemoApiDown` | aucune cible `demo-api` ne répond au scrape | 1 min | critical |
 | `DemoApiHighErrorRate` | plus de 5 % de `5xx` | 1 min | critical |
 | `DemoApiHighLatency` | p95 au-dessus de 500 ms | 1 min | warning |
+| `DemoApiOOMKilled` | conteneur tué par manque de mémoire dans les 10 dernières minutes | immédiat | warning |
 
 Les fenêtres sont courtes pour que la démo se joue en quelques minutes ; sur un vrai service, on les allonge (5 à 15 min) ou on passe à des alertes de burn rate sur un SLO.
 

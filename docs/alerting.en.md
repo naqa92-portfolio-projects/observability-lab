@@ -19,6 +19,7 @@ demo-api's rules are in [`k8s/app/alerts.yaml`](https://github.com/naqa92-portfo
 | `DemoApiDown` | no `demo-api` target answers the scrape | 1 min | critical |
 | `DemoApiHighErrorRate` | more than 5% of `5xx` | 1 min | critical |
 | `DemoApiHighLatency` | p95 above 500 ms | 1 min | warning |
+| `DemoApiOOMKilled` | container killed for lack of memory in the last 10 minutes | immediate | warning |
 
 Windows are short so the demo plays out in a few minutes; on a real service, you would lengthen them (5 to 15 min) or move to burn-rate alerts on an SLO.
 

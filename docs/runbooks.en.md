@@ -27,3 +27,11 @@ Every demo-api alert points to the French version of this page through its `runb
 1. Dashboard: do latency and saturation (in-flight requests, CPU, memory) rise together? If so, the service is saturated: add replicas or resources.
 2. Otherwise, slow traces in VictoriaTraces (`minDuration` at 500 ms): which span holds the time, database, computation, waiting?
 3. Compare with the latest change (deployment, configuration, dependency).
+
+## DemoApiOOMKilled
+
+**What it means.** The kernel killed a demo-api container that exceeded its memory limit, less than ten minutes ago. Kubernetes restarted it, in-flight requests are lost.
+
+1. Dashboard: does memory rise with traffic, or steadily since startup?
+2. With traffic: raise `limits.memory` or add replicas.
+3. Steadily: a leak. Compare with the latest deployment and roll back if it comes from there.

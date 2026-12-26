@@ -10,6 +10,8 @@
 
 **What it costs.** One more component to know (the VictoriaMetrics operator and its conversion of Prometheus CRDs). The skills remain those of Prometheus: a team coming from it finds its objects again.
 
+**When to move to VMCluster.** VMSingle is enough below one million data points per second. Beyond that, or if losing a node must not interrupt anything, VMCluster: a `replicationFactor` of N requires at least 2N-1 vmstorage nodes.
+
 ## Prometheus Operator CRDs, not VictoriaMetrics CRDs
 
 The application declares a `ServiceMonitor` and a `PrometheusRule`, not a `VMServiceScrape` or a `VMRule`. Its manifests stay portable to any Prometheus Operator stack; the conversion is the operator's job.
