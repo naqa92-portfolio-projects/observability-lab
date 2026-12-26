@@ -492,6 +492,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#demoapioomkilled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DemoApiOOMKilled
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -586,6 +597,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#demoapioomkilled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DemoApiOOMKilled
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -630,6 +652,13 @@
 <li>Dashboard : latence et saturation (requêtes en cours, CPU, mémoire) montent-elles ensemble ? Si oui, le service sature : augmenter les réplicas ou les ressources.</li>
 <li>Sinon, traces lentes dans VictoriaTraces (<code>minDuration</code> à 500 ms) : quel span porte le temps, base de données, calcul, attente ?</li>
 <li>Rapprocher du dernier changement (déploiement, configuration, dépendance).</li>
+</ol>
+<h2 id="demoapioomkilled">DemoApiOOMKilled<a class="headerlink" href="#demoapioomkilled" title="Permanent link">#</a></h2>
+<p><strong>Ce que ça veut dire.</strong> Le noyau a tué un conteneur demo-api qui dépassait sa limite mémoire, il y a moins de dix minutes. Kubernetes l'a relancé, les requêtes en cours sont perdues.</p>
+<ol>
+<li>Dashboard : la mémoire monte-t-elle avec le trafic ou sans arrêt depuis le démarrage ?</li>
+<li>Avec le trafic : relever <code>limits.memory</code> ou ajouter des réplicas.</li>
+<li>Sans arrêt : fuite. Rapprocher du dernier déploiement et revenir en arrière si elle en vient.</li>
 </ol>
 
 
